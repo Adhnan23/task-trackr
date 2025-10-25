@@ -7,106 +7,83 @@ import {
   deleteUserById,
 } from "@server/db/queries";
 import type { NewUser, User, UpdateUser } from "@server/db/schemas";
-import {
-  UserInsertSchema,
-  UserSelectSchema,
-  UserUpdateSchema,
-} from "@server/db/schemas";
+import { UserInsertSchema, UserUpdateSchema } from "@server/db/schemas";
 import { z } from "zod";
 import { Hono } from "hono";
-import { validateOrThrow, handleError } from "@server/lib/utils";
+import { withErrorHandling } from "@server/lib/utils";
+import { notFound, ok } from "@server/lib/http-utils";
+import {
+  validateBody,
+  validateParam,
+  validateQuery,
+} from "@server/middleware/validator";
 
 const user = new Hono()
   // Get all users
-  .get("/", async (c) => {
-    try {
+  .get(
+    "/",
+    withErrorHandling(async (c) => {
       const users: User[] = await getAllUsers();
-      return c.json(users);
-    } catch (error) {
-      return handleError(c, error);
-    }
-  })
+      return ok(c, users);
+    })
+  )
 
   // Get user by email
-  .get("/by-email", async (c) => {
-    try {
-      const email = c.req.query("email");
-      if (!email) {
-        return c.json({ error: "Missing email query parameter" }, 400);
-      }
-
-      const validatedEmail = validateOrThrow(z.email(), email);
-      const user = await getUserByEmail(validatedEmail);
-
-      if (!user) {
-        return c.json({ error: "User not found" }, 404);
-      }
-      const validatedUser = validateOrThrow(UserSelectSchema, user);
-
-      return c.json(validatedUser);
-    } catch (error) {
-      return handleError(c, error);
-    }
-  })
+  .get(
+    "/by-email",
+    withErrorHandling(async (c) => {
+      const email = validateQuery(c, "email", z.email());
+      const user = await getUserByEmail(email);
+      if (!user) return notFound(c, "User");
+      return ok(c, user);
+    })
+  )
 
   // Get user by ID
-  .get("/:id", async (c) => {
-    try {
-      const id = c.req.param("id");
-      const validatedId = validateOrThrow(z.uuid(), id);
-      const user = await getUserById(validatedId);
-      if (!user) {
-        return c.json({ error: "User not found" }, 404);
-      }
-      const validatedUser = validateOrThrow(UserSelectSchema, user);
-      return c.json(validatedUser);
-    } catch (error) {
-      return handleError(c, error);
-    }
-  })
+  .get(
+    "/:id",
+    withErrorHandling(async (c) => {
+      const id = validateParam(c, "id", z.uuid());
+      const user = await getUserById(id);
+      if (!user) return notFound(c, "User");
+      return ok(c, user);
+    })
+  )
 
   // Create user
-  .post("/", async (c) => {
-    try {
-      const body = await c.req.json();
-      const userData = validateOrThrow(UserInsertSchema, body) as NewUser;
+  .post(
+    "/",
+    withErrorHandling(async (c) => {
+      const userData = (await validateBody(c, UserInsertSchema)) as NewUser;
       const newUser = await createUser(userData);
-      return c.json(newUser, 201);
-    } catch (error) {
-      return handleError(c, error);
-    }
-  })
+      return ok(c, newUser, 201);
+    })
+  )
 
   // Update user
-  .put("/:id", async (c) => {
-    try {
-      const id = c.req.param("id");
-      const validatedId = validateOrThrow(z.uuid(), id);
-      const body = await c.req.json();
-      const updateData = validateOrThrow(UserUpdateSchema, body) as UpdateUser;
-      const updatedUser = await updateUserById(validatedId, updateData);
-      if (!updatedUser) {
-        return c.json({ error: "User not found" }, 404);
-      }
-      return c.json(updatedUser);
-    } catch (error) {
-      return handleError(c, error);
-    }
-  })
+  .put(
+    "/:id",
+    withErrorHandling(async (c) => {
+      const id = validateParam(c, "id", z.uuid());
+      const updateData = (await validateBody(
+        c,
+        UserUpdateSchema
+      )) as UpdateUser;
+      const updatedUser = await updateUserById(id, updateData);
+      if (!updatedUser) return notFound(c, "User");
+      return ok(c, updatedUser);
+    })
+  )
 
   // Delete user
-  .delete("/:id", async (c) => {
-    try {
-      const id = c.req.param("id");
-      const validatedId = validateOrThrow(z.uuid(), id);
-      const deletedUser = await deleteUserById(validatedId);
-      if (!deletedUser) {
-        return c.json({ error: "User not found" }, 404);
-      }
-      return c.json({ message: "User deleted successfully", deletedUser });
-    } catch (error) {
-      return handleError(c, error);
-    }
-  });
+  .delete(
+    "/:id",
+    withErrorHandling(async (c) => {
+      const id = validateParam(c, "id", z.uuid());
+      const deletedUser = await deleteUserById(id);
+      if (!deletedUser) return notFound(c, "User");
+      return ok(c, deletedUser);
+    })
+  );
 
 export default user;

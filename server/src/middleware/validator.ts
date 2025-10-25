@@ -1,32 +1,32 @@
-import { ZodType } from "zod";
+// @server/middleware/validation.ts
+import type { ZodSchema } from "zod";
 import { validateOrThrow } from "@server/lib/utils";
 
-// Middleware for validating request body
-export const validateBody = (schema: ZodType<any>) => {
-  return async (c: any, next: () => Promise<void>) => {
-    const body = await c.req.json();
-    const validated = validateOrThrow(schema, body);
-    c.req.validatedBody = validated;
-    await next();
-  };
+// Validate route parameter
+export const validateParam = <T>(
+  c: any,
+  name: string,
+  schema: ZodSchema<T>
+): T => {
+  const value = c.req.param(name);
+  return validateOrThrow(schema, value);
 };
 
-// Middleware for validating path params
-export const validateParam = (paramName: string, schema: ZodType<any>) => {
-  return async (c: any, next: () => Promise<void>) => {
-    const param = c.req.param(paramName);
-    const validated = validateOrThrow(schema, param);
-    c.req.validatedParam = validated;
-    await next();
-  };
+// Validate query parameter
+export const validateQuery = <T>(
+  c: any,
+  name: string,
+  schema: ZodSchema<T>
+): T => {
+  const value = c.req.query(name);
+  return validateOrThrow(schema, value);
 };
 
-// Middleware for validating query params
-export const validateQuery = (queryName: string, schema: ZodType<any>) => {
-  return async (c: any, next: () => Promise<void>) => {
-    const queryValue = c.req.query(queryName);
-    const validated = validateOrThrow(schema, queryValue);
-    c.req.validatedQuery = validated;
-    await next();
-  };
+// Validate request body
+export const validateBody = async <T>(
+  c: any,
+  schema: ZodSchema<T>
+): Promise<T> => {
+  const body = await c.req.json();
+  return validateOrThrow(schema, body);
 };

@@ -24,3 +24,12 @@ export const handleError = (c: Context, error: unknown) => {
   const formattedErrors = [{ field: "general", message }];
   return c.json({ success: false, error: formattedErrors }, 500);
 };
+
+export const withErrorHandling =
+  (handler: (c: any) => Promise<Response>) => async (c: any) => {
+    try {
+      return await handler(c);
+    } catch (error) {
+      return handleError(c, error);
+    }
+  };
