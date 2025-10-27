@@ -32,22 +32,26 @@ export const TaskSelectSchema = createSelectSchema(taskSchema, {
   id: z.uuid("Invalid UUID format"),
   title: z.string().min(3, "Title must be at least 3 characters long"),
   completed: z.boolean("Invalid boolean format"),
-  due_date: z.date("Invalid date format"),
+  due_date: z.coerce.date("Invalid date format"),
   assignedTo: z.uuid("Invalid UUID format").nullable(),
   projectId: z.uuid("Invalid UUID format").nonempty("Project ID is required"),
-  createdAt: z.date("Invalid date format"),
-  updatedAt: z.date("Invalid date format"),
+  createdAt: z.coerce.date("Invalid date format"),
+  updatedAt: z.coerce.date("Invalid date format"),
 });
 
 export const TaskInsertSchema = createInsertSchema(taskSchema, {
   id: z.uuid("Invalid UUID format").optional(),
   title: z.string().min(3, "Title must be at least 3 characters long"),
   completed: z.boolean("Invalid boolean format").optional(),
-  due_date: z.date("Invalid date format"),
+  due_date: z.coerce
+    .date("Invalid date format")
+    .refine((date) => date.getTime() > Date.now(), {
+      message: "Due date cannot be in the past",
+    }),
   assignedTo: z.uuid("Invalid UUID format").optional().nullable(),
   projectId: z.uuid("Invalid UUID format").nonempty("Project ID is required"),
-  createdAt: z.date("Invalid date format").optional(),
-  updatedAt: z.date("Invalid date format").optional(),
+  createdAt: z.coerce.date("Invalid date format").optional(),
+  updatedAt: z.coerce.date("Invalid date format").optional(),
 });
 
 export const TaskUpdateSchema = createUpdateSchema(taskSchema, {
@@ -57,11 +61,16 @@ export const TaskUpdateSchema = createUpdateSchema(taskSchema, {
     .min(3, "Title must be at least 3 characters long")
     .optional(),
   completed: z.boolean("Invalid boolean format").optional(),
-  due_date: z.date("Invalid date format").optional(),
+  due_date: z.coerce
+    .date("Invalid date format")
+    .refine((date) => date.getTime() > Date.now(), {
+      message: "Due date cannot be in the past",
+    })
+    .optional(),
   assignedTo: z.uuid("Invalid UUID format").optional().nullable(),
   projectId: z.uuid("Invalid UUID format").optional(),
-  createdAt: z.date("Invalid date format").optional(),
-  updatedAt: z.date("Invalid date format").optional(),
+  createdAt: z.coerce.date("Invalid date format").optional(),
+  updatedAt: z.coerce.date("Invalid date format").optional(),
 });
 
 export type Task = z.infer<typeof TaskSelectSchema>;

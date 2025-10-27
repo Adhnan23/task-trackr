@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { z, ZodError } from "zod";
+
 export const validateOrThrow = <T>(schema: z.ZodType<T>, data: unknown): T => {
   const result = schema.safeParse(data);
   if (!result.success) {

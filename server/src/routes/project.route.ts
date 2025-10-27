@@ -13,45 +13,26 @@ import {
 } from "@server/db/queries";
 import { notFound, ok } from "@server/lib/http-utils";
 import { validateBody, validateParam } from "@server/middleware/validator";
+import {
+  isAdmin,
+  isAssignedToProjectOrAdmin,
+  isProjectOwnerOrAdmin,
+} from "@server/middleware/auth";
 
 const project = new Hono()
 
-  // Get all projects
-  // .get("/", async (c) => {
-  //   try {
-  //     const projects: Project[] = await getAllProjects();
-  //     return c.json(projects);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // })
-
   .get(
     "/",
+    isAdmin,
     withErrorHandling(async (c) => {
       const projects: Project[] = await getAllProjects();
       return ok(c, projects);
     })
   )
 
-  // Get project by ID
-  // .get("/:id", async (c) => {
-  //   try {
-  //     const id = c.req.param("id");
-  //     const validatedId = validateOrThrow(z.uuid(), id);
-  //     const project = await getProjectById(validatedId);
-  //     if (!project) {
-  //       return c.json({ error: "Project not found" }, 404);
-  //     }
-  //     const validatedProject = validateOrThrow(ProjectSelectSchema, project);
-  //     return c.json(validatedProject);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // })
-
   .get(
     "/:id",
+    isAssignedToProjectOrAdmin,
     withErrorHandling(async (c) => {
       const id = validateParam(c, "id", z.uuid());
       const project = await getProjectById(id);
@@ -60,26 +41,9 @@ const project = new Hono()
     })
   )
 
-  // Get projects by owner ID
-  // .get("/owner/:ownerId", async (c) => {
-  //   try {
-  //     const ownerId = c.req.param("ownerId");
-  //     const validatedOwnerId = validateOrThrow(z.uuid(), ownerId);
-  //     const projects = await getProjectsByOwnerId(validatedOwnerId);
-  //     if (projects.length === 0) {
-  //       return c.json({ error: "No projects found for this owner" }, 404);
-  //     }
-  //     const validatedProjects = projects.map((project) =>
-  //       validateOrThrow(ProjectSelectSchema, project)
-  //     );
-  //     return c.json(validatedProjects);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // })
-
   .get(
     "/owner/:ownerId",
+    isProjectOwnerOrAdmin,
     withErrorHandling(async (c) => {
       const ownerId = validateParam(c, "ownerId", z.uuid());
       const projects = await getProjectsByOwnerId(ownerId);
@@ -88,23 +52,9 @@ const project = new Hono()
     })
   )
 
-  // Create project
-  // .post("/", async (c) => {
-  //   try {
-  //     const body = await c.req.json();
-  //     const projectData = validateOrThrow(
-  //       ProjectInsertSchema,
-  //       body
-  //     ) as NewProject;
-  //     const newProject = await createProject(projectData);
-  //     return c.json(newProject, 201);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // })
-
   .post(
     "/",
+    isAdmin,
     withErrorHandling(async (c) => {
       const projectData = (await validateBody(
         c,
@@ -115,27 +65,9 @@ const project = new Hono()
     })
   )
 
-  // Update project
-  // .put("/:id", async (c) => {
-  //   try {
-  //     const id = c.req.param("id");
-  //     const validatedId = validateOrThrow(z.uuid(), id);
-  //     const body = await c.req.json();
-  //     const updatedData = validateOrThrow(
-  //       ProjectUpdateSchema,
-  //       body
-  //     ) as UpdateProject;
-  //     const updatedProject = await updateProjectById(validatedId, updatedData);
-  //     if (!updatedProject) {
-  //       return c.json({ error: "Project not found" }, 404);
-  //     }
-  //     return c.json(updatedProject);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // })
   .put(
     "/:id",
+    isProjectOwnerOrAdmin,
     withErrorHandling(async (c) => {
       const id = validateParam(c, "id", z.uuid());
       const updatedData = (await validateBody(
@@ -148,23 +80,9 @@ const project = new Hono()
     })
   )
 
-  // Delete project
-  // .delete("/:id", async (c) => {
-  //   try {
-  //     const id = c.req.param("id");
-  //     const validatedId = validateOrThrow(z.uuid(), id);
-  //     const deletedProject = await deleteProjectById(validatedId);
-  //     if (!deletedProject) {
-  //       return c.json({ error: "Project not found" }, 404);
-  //     }
-  //     return c.json(deletedProject);
-  //   } catch (error) {
-  //     return handleError(c, error);
-  //   }
-  // });
-
   .delete(
     "/:id",
+    isProjectOwnerOrAdmin,
     withErrorHandling(async (c) => {
       const id = validateParam(c, "id", z.uuid());
       const deletedProject = await deleteProjectById(id);

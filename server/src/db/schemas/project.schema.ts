@@ -26,8 +26,8 @@ export const ProjectSelectSchema = createSelectSchema(projectSchema, {
     .min(20, "Description must be at least 20 characters long")
     .nullable(),
   ownerId: z.uuid("Invalid UUID format").nonempty("Owner ID is required"),
-  createdAt: z.date("Invalid date format"),
-  updatedAt: z.date("Invalid date format"),
+  createdAt: z.coerce.date("Invalid date format"),
+  updatedAt: z.coerce.date("Invalid date format"),
 });
 
 export const ProjectInsertSchema = createInsertSchema(projectSchema, {
@@ -38,8 +38,8 @@ export const ProjectInsertSchema = createInsertSchema(projectSchema, {
     .min(20, "Description must be at least 20 characters long")
     .optional(),
   ownerId: z.uuid("Invalid UUID format").nonempty("Owner ID is required"),
-  createdAt: z.date("Invalid date format").optional(),
-  updatedAt: z.date("Invalid date format").optional(),
+  createdAt: z.coerce.date("Invalid date format").optional(),
+  updatedAt: z.coerce.date("Invalid date format").optional(),
 });
 
 export const ProjectUpdateSchema = createUpdateSchema(projectSchema, {
@@ -50,8 +50,8 @@ export const ProjectUpdateSchema = createUpdateSchema(projectSchema, {
     .min(20, "Description must be at least 20 characters long")
     .optional(),
   ownerId: z.uuid("Invalid UUID format").optional(),
-  createdAt: z.date("Invalid date format").optional(),
-  updatedAt: z.date("Invalid date format").optional(),
+  createdAt: z.coerce.date("Invalid date format").optional(),
+  updatedAt: z.coerce.date("Invalid date format").optional(),
 });
 
 export type Project = z.infer<typeof ProjectSelectSchema>;

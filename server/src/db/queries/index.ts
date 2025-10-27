@@ -16,6 +16,18 @@ import {
   deleteProjectById,
 } from "./project.queries";
 
+import {
+  getAllTasks,
+  getTaskById,
+  getTasksByAssignedTo,
+  getTasksByUserEmail,
+  getTasksByProjectId,
+  getTasksByProjectOwnerId,
+  createTask,
+  updateTaskById,
+  deleteTaskById,
+} from "./task.queries";
+
 export {
   getAllUsers,
   getUserByEmail,
@@ -29,4 +41,13 @@ export {
   createProject,
   updateProjectById,
   deleteProjectById,
+  getAllTasks,
+  getTaskById,
+  getTasksByAssignedTo,
+  getTasksByUserEmail,
+  getTasksByProjectId,
+  getTasksByProjectOwnerId,
+  createTask,
+  updateTaskById,
+  deleteTaskById,
 };

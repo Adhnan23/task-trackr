@@ -40,7 +40,10 @@ export const createProject = async (projectData: NewProject) => {
 export const updateProjectById = async (id: string, updates: UpdateProject) => {
   const [updatedProject] = await db
     .update(projectSchema)
-    .set(updates)
+    .set({
+      ...updates,
+      updatedAt: new Date(),
+    })
     .where(eq(projectSchema.id, id))
     .returning();
   return updatedProject ?? null;

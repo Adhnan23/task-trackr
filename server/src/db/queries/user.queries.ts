@@ -33,7 +33,10 @@ export const createUser = async (userData: NewUser) => {
 export const updateUserById = async (id: string, updates: UpdateUser) => {
   const [updatedUser] = await db
     .update(userSchema)
-    .set(updates)
+    .set({
+      ...updates,
+      updatedAt: new Date(),
+    })
     .where(eq(userSchema.id, id))
     .returning();
   return updatedUser ?? null;
